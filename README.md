@@ -44,6 +44,12 @@ Data model:
 | Map view + filters sheet | `/map` |
 | Cancel booking / Remove favourite sheets | inside Bookings & Favourites |
 
+## Website version (Vercel)
+
+The same code builds a website: `npm run build:web` outputs a static site in `dist/`.
+`vercel.json` is set up, so on vercel.com: **Add New → Project → import this GitHub repo → Deploy**.
+Every push to `main` redeploys automatically. Maps use OpenStreetMap on the web too.
+
 ## Animations
 
 Built with `react-native-reanimated` (helpers in `components/motion.tsx`):
