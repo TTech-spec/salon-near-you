@@ -19,7 +19,7 @@ export function useFilters() {
 }
 
 export function applyFilters(list: Salon[], f: Filters) {
-  const km = (s: Salon) => parseFloat(s.distance);
+  const km = (s: Salon) => parseFloat(s.distance) || 0;
   return list
     .filter((s) => s.rating >= f.minRating)
     .filter((s) => !f.categories.length || f.categories.some((c) => s.services.includes(c)))

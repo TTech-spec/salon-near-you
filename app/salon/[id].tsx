@@ -12,13 +12,16 @@ import { AppBar, Button, Card, H, Rating, s } from '../../components/ui';
 import { colors, fonts, radius } from '../../constants/theme';
 import { useAuth } from '../../lib/auth';
 import { useBooking } from '../../lib/booking';
-import { getSalon, services } from '../../lib/data';
+import { menuOf } from '../../lib/data';
+import { useSalons } from '../../lib/salons';
 import { useFavourites } from '../../lib/db';
 
 /** Figma "Salon Details Screen" (service selection). */
 export default function SalonDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { getSalon } = useSalons();
   const salon = getSalon(id);
+  const services = menuOf(salon);
   const { user } = useAuth();
   const fav = useFavourites(user?.uid);
   const { draft, update } = useBooking();
@@ -46,9 +49,9 @@ export default function SalonDetails() {
           <Text style={{ fontFamily: fonts.bold, fontSize: 20, color: colors.heading }}>{salon.name}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Image source={require('../../assets/figma/ic-pin.png')} style={{ width: 19, height: 19 }} />
-            <Text style={s.body}>{salon.address} · {salon.distance}</Text>
+            <Text style={s.body}>{salon.address}{salon.distance ? ` · ${salon.distance}` : ''}</Text>
           </View>
-          <Rating rating={salon.rating} reviews={salon.reviews} />
+          {salon.reviews > 0 ? <Rating rating={salon.rating} reviews={salon.reviews} /> : <Text style={{ fontFamily: fonts.medium, fontSize: 13, color: colors.primary }}>New on SalonMate</Text>}
           <Text style={[s.body, { lineHeight: 21 }]}>{salon.about}</Text>
           <Text style={[s.body, { color: colors.heading }]}>{salon.hours}</Text>
         </Animated.View>

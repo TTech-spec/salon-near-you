@@ -16,6 +16,7 @@ export type Booking = {
   total: number;
   paymentMethod: string;
   status: BookingStatus;
+  customerName?: string;
 };
 
 export async function createBooking(b: Omit<Booking, 'id' | 'status'>) {

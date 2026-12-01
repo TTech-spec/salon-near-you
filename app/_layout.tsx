@@ -9,6 +9,7 @@ import { AuthProvider } from '../lib/auth';
 import { BookingProvider } from '../lib/booking';
 import { FiltersProvider } from '../lib/filters';
 import { LocationProvider } from '../lib/location';
+import { SalonsProvider } from '../lib/salons';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -19,6 +20,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
+        <SalonsProvider>
         <LocationProvider>
           <FiltersProvider>
             <BookingProvider>
@@ -28,10 +30,12 @@ export default function RootLayout() {
                 <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
                 <Stack.Screen name="search-location" options={{ animation: 'slide_from_bottom' }} />
                 <Stack.Screen name="receipt" options={{ animation: 'slide_from_bottom' }} />
+                <Stack.Screen name="barber/register" options={{ animation: 'slide_from_bottom' }} />
               </Stack>
             </BookingProvider>
           </FiltersProvider>
         </LocationProvider>
+        </SalonsProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );

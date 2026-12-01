@@ -9,7 +9,8 @@ import { enterItem } from '../../components/motion';
 import { Button, Card, Empty, s } from '../../components/ui';
 import { colors, fonts, radius } from '../../constants/theme';
 import { useAuth } from '../../lib/auth';
-import { getSalon, services } from '../../lib/data';
+import { menuOf } from '../../lib/data';
+import { useSalons } from '../../lib/salons';
 import { Booking, BookingStatus, cancelBooking, useBookings } from '../../lib/db';
 
 const tabs: { key: BookingStatus; label: string }[] = [
@@ -47,8 +48,9 @@ export default function Bookings() {
 }
 
 function BookingCard({ booking }: { booking: Booking }) {
+  const { getSalon } = useSalons();
   const salon = getSalon(booking.salonId);
-  const svc = services.filter((x) => booking.serviceIds.includes(x.id)).map((x) => x.name).join(', ');
+  const svc = menuOf(salon).filter((x) => booking.serviceIds.includes(x.id)).map((x) => x.name).join(', ');
   const date = new Date(booking.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
   const [step, setStep] = useState<'none' | 'confirm' | 'done'>('none');
   const [busy, setBusy] = useState(false);

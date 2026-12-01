@@ -1,7 +1,9 @@
 {
   "indexes": [
     { "collectionGroup": "bookings", "queryScope": "COLLECTION",
-      "fields": [ { "fieldPath": "userId", "order": "ASCENDING" }, { "fieldPath": "date", "order": "ASCENDING" } ] }
+      "fields": [ { "fieldPath": "userId", "order": "ASCENDING" }, { "fieldPath": "date", "order": "ASCENDING" } ] },
+    { "collectionGroup": "bookings", "queryScope": "COLLECTION",
+      "fields": [ { "fieldPath": "salonId", "order": "ASCENDING" }, { "fieldPath": "date", "order": "ASCENDING" } ] }
   ],
   "fieldOverrides": []
 }

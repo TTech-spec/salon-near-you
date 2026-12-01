@@ -8,12 +8,14 @@ import { enterItem, PressableScale } from '../../components/motion';
 import { SalonPreviewCard } from '../../components/SalonPreviewCard';
 import { H, Input, s } from '../../components/ui';
 import { cardShadow, colors, fonts, radius } from '../../constants/theme';
-import { categories, salons } from '../../lib/data';
+import { categories } from '../../lib/data';
+import { useSalons } from '../../lib/salons';
 import { useLocation } from '../../lib/location';
 
 /** Figma "Home Screen" (node 1:829). */
 export default function Home() {
   const { current } = useLocation();
+  const { salons } = useSalons();
   const [category, setCategory] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const list = useMemo(() => {
@@ -21,7 +23,7 @@ export default function Home() {
     return salons
       .filter((x) => !category || x.services.includes(category))
       .filter((x) => !q || `${x.name} ${x.address}`.toLowerCase().includes(q));
-  }, [search, category]);
+  }, [search, category, salons]);
 
   return (
     <SafeAreaView edges={['top']} style={s.screen}>

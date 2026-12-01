@@ -10,18 +10,19 @@ import { OsmMap } from '../components/OsmMap';
 import { SalonPreviewCard } from '../components/SalonPreviewCard';
 import { AppBar, Input, s } from '../components/ui';
 import { colors, radius } from '../constants/theme';
-import { salons } from '../lib/data';
+import { useSalons } from '../lib/salons';
 import { applyFilters, useFilters } from '../lib/filters';
 
 /** Figma "Map Screen" + "Filters" bottom sheet + salon preview card popup. */
 export default function MapScreen() {
   const { filters } = useFilters();
+  const { salons } = useSalons();
   const [q, setQ] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
     return applyFilters(salons, filters).filter((x) => !t || `${x.name} ${x.address}`.toLowerCase().includes(t));
-  }, [filters, q]);
+  }, [filters, q, salons]);
   const [selected, setSelected] = useState<string | undefined>(list[0]?.id);
   const salon = list.find((x) => x.id === selected);
   const active = filters.minRating > 0 || filters.categories.length > 0 || filters.sortBy !== 'nearest';

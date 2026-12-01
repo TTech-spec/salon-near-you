@@ -1,15 +1,34 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if signedIn() && request.auth.uid == uid;
       match /favourites/{salonId} {
-        allow read, write: if request.auth != null && request.auth.uid == uid;
+        allow read, write: if signedIn() && request.auth.uid == uid;
       }
     }
+
+    // Salons: anyone can browse; a barber owns exactly one salon whose id is their uid.
+    match /salons/{ownerId} {
+      allow read: if true;
+      allow create, update: if signedIn() && request.auth.uid == ownerId
+        && request.resource.data.ownerId == ownerId
+        && request.resource.data.name is string && request.resource.data.name.size() > 1;
+      allow delete: if signedIn() && request.auth.uid == ownerId;
+    }
+
+    // Bookings: the customer who made it, and the salon it was made at.
     match /bookings/{id} {
-      allow read, update: if request.auth != null && resource.data.userId == request.auth.uid;
-      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'upcoming';
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || resource.data.salonId == request.auth.uid);
+      // Customer may cancel; salon may cancel or mark completed. Nothing else changes.
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && ((resource.data.userId == request.auth.uid && request.resource.data.status == 'cancelled')
+          || (resource.data.salonId == request.auth.uid && request.resource.data.status in ['cancelled', 'completed']));
     }
   }
 }

@@ -6,7 +6,8 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppBar, Button, s } from '../components/ui';
 import { colors, fonts } from '../constants/theme';
-import { getSalon, getStylist, services } from '../lib/data';
+import { getStylist, menuOf } from '../lib/data';
+import { useSalons } from '../lib/salons';
 import type { Booking } from '../lib/db';
 import { db } from '../lib/firebase';
 
@@ -14,6 +15,7 @@ import { db } from '../lib/firebase';
 export default function Receipt() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [b, setB] = useState<Booking | null>(null);
+  const { getSalon } = useSalons();
   useEffect(() => { if (id) getDoc(doc(db, 'bookings', id)).then((d) => d.exists() && setB({ id: d.id, ...(d.data() as any) })); }, [id]);
 
   if (!b) return <SafeAreaView style={s.screen}><AppBar title="Receipt" /><ActivityIndicator style={{ marginTop: 40 }} /></SafeAreaView>;
@@ -21,7 +23,7 @@ export default function Receipt() {
   const rows: [string, string][] = [
     ['Booking ID', b.id.slice(0, 8).toUpperCase()], ['Salon', salon?.name ?? ''], ['Date', b.date], ['Time', b.time],
     ['Stylist', getStylist(b.stylistId)?.name ?? (b.stylistId === 'multiple' ? 'Multiple Stylists' : 'Any Stylist')],
-    ...services.filter((x) => b.serviceIds.includes(x.id)).map((x) => [x.name, `$${x.price.toFixed(2)}`] as [string, string]),
+    ...menuOf(salon).filter((x) => b.serviceIds.includes(x.id)).map((x) => [x.name, `$${x.price.toFixed(2)}`] as [string, string]),
     ['Payment', b.paymentMethod], ['Total', `$${b.total.toFixed(2)}`],
   ];
   return (

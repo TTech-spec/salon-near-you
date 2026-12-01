@@ -23,14 +23,15 @@ export function SalonPreviewCard({ salon, favourite, onToggleFavourite }: {
                 <Pop trigger={favourite}><Ionicons name={favourite ? 'heart' : 'heart-outline'} size={20} color={favourite ? colors.favRed : colors.body} /></Pop>
               </Pressable>
             ) : (
-              <Text style={{ fontFamily: fonts.medium, fontSize: 12, color: colors.body }}>{salon.distance}</Text>
+              salon.distance ? <Text style={{ fontFamily: fonts.medium, fontSize: 12, color: colors.body }}>{salon.distance}</Text> : null
             )}
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Image source={require('../assets/figma/ic-pin.png')} style={{ width: 19, height: 19 }} />
             <Text style={{ fontFamily: fonts.medium, fontSize: 14, color: colors.body }}>{salon.address}</Text>
           </View>
-          <Rating rating={salon.rating} reviews={salon.reviews} />
+          {salon.reviews > 0 ? <Rating rating={salon.rating} reviews={salon.reviews} />
+            : <Text style={{ fontFamily: fonts.medium, fontSize: 12, color: colors.primary }}>New on SalonMate</Text>}
         </View>
       </View>
     </Card>

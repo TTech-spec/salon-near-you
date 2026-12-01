@@ -9,7 +9,8 @@ import { AppBar, Button, Card, H, Input, s } from '../components/ui';
 import { colors, fonts, radius } from '../constants/theme';
 import { useAuth } from '../lib/auth';
 import { useBooking } from '../lib/booking';
-import { getSalon, getStylist, services } from '../lib/data';
+import { getStylist, menuOf } from '../lib/data';
+import { useSalons } from '../lib/salons';
 import { createBooking } from '../lib/db';
 
 const METHODS = [
@@ -23,8 +24,9 @@ const METHODS = [
 export default function Checkout() {
   const { user } = useAuth();
   const { draft, reset } = useBooking();
+  const { getSalon } = useSalons();
   const salon = getSalon(draft.salonId);
-  const chosen = services.filter((x) => draft.serviceIds.includes(x.id));
+  const chosen = menuOf(salon).filter((x) => draft.serviceIds.includes(x.id));
   const subtotal = chosen.reduce((a, x) => a + x.price, 0);
   const fee = 2;
   const total = subtotal + fee;
@@ -44,6 +46,7 @@ export default function Checkout() {
       const id = await createBooking({
         userId: user.uid, salonId: salon.id, serviceIds: draft.serviceIds, stylistId: draft.stylistId ?? 'any',
         date: draft.date, time: draft.time, total, paymentMethod: method,
+        customerName: user.displayName || user.email || 'Customer',
       });
       setResult({ ok: true, id });
     } catch (e: any) {

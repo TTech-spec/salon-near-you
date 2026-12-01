@@ -13,6 +13,10 @@ export type Salon = {
   lat: number;
   lng: number;
   services: string[]; // category ids offered
+  /** Price list. Registered salons have their own; sample salons use the shared `services` list. */
+  menu?: Service[];
+  ownerId?: string;
+  phone?: string;
 };
 
 export type Service = { id: string; name: string; duration: number; price: number; category: string };
@@ -56,7 +60,10 @@ export const stylists: Stylist[] = [
 
 export const timeSlots = ['09:00 AM', '09:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM', '01:00 PM', '02:00 PM', '03:30 PM', '05:00 PM'];
 
-export const getSalon = (id?: string) => salons.find((s) => s.id === id);
+/** Cover photos a barber can choose from when registering (Firebase Storage uploads need the paid plan). */
+export const coverPhotos = [salon1, salon2, promo];
+
+export const menuOf = (salon?: Salon) => salon?.menu ?? services;
 export const getStylist = (id?: string) => stylists.find((s) => s.id === id);
 
 export const popularLocations = [

@@ -53,6 +53,12 @@ export default function SignIn() {
               <Button title="Continue with Google" variant="google" onPress={() => social('Google')}
                 icon={<Image source={require('../assets/figma/google.png')} style={{ width: 20, height: 20 }} />} />
             </View>
+            <Text style={{ fontFamily: fonts.regular, fontSize: 14, color: 'rgba(255,255,255,0.8)', textAlign: 'center' }}>
+              Own a salon or barbershop?{' '}
+              <Text onPress={() => router.push('/barber/register')} style={{ fontFamily: fonts.semibold, color: colors.white, textDecorationLine: 'underline' }}>
+                Register your business
+              </Text>
+            </Text>
           </Animated.View>
         </View>
       </KeyboardAvoidingView>

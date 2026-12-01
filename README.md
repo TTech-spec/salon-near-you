@@ -26,7 +26,8 @@ npx expo start         # press i / a / w for iOS, Android, web
 Data model:
 - `users/{uid}`: `{ contact, updatedAt }`
 - `users/{uid}/favourites/{salonId}`
-- `bookings/{id}`: `{ userId, salonId, serviceIds, stylistId, date, time, total, paymentMethod, status, createdAt }`
+- `bookings/{id}`: `{ userId, salonId, serviceIds, stylistId, date, time, total, paymentMethod, status, customerName, createdAt }`
+- `salons/{ownerUid}`: `{ ownerId, name, phone, address, city, about, lat, lng, coverIndex, menu[], hours[7], status }`. One salon per barber account; registered salons appear for customers alongside the sample ones. Addresses are placed on the map with OpenStreetMap Nominatim (free).
 
 ## Screens
 
@@ -42,6 +43,8 @@ Data model:
 | Receipt | `/receipt?id=` |
 | Search location (+ first-time empty state) | `/search-location` |
 | Map view + filters sheet | `/map` |
+| Barber / salon registration (account → salon → services → hours) | `/barber/register` |
+| Barber dashboard (open/pause, today's bookings, mark done / cancel) | `/barber/dashboard` |
 | Cancel booking / Remove favourite sheets | inside Bookings & Favourites |
 
 ## Website version (Vercel)

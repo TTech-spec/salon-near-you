@@ -14,6 +14,7 @@ import { cardShadow, colors, fonts, radius } from '../../constants/theme';
 import { authErrorMessage, useAuth } from '../../lib/auth';
 import { useBookings, useFavourites } from '../../lib/db';
 import { useLocation } from '../../lib/location';
+import { useMySalon } from '../../lib/salons';
 
 const initials = (name: string) => name.split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?';
 
@@ -22,6 +23,7 @@ export default function Profile() {
   const bookings = useBookings(user?.uid);
   const { ids: favIds } = useFavourites(user?.uid);
   const { current } = useLocation();
+  const { salon: mySalon } = useMySalon(user?.uid);
 
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
@@ -91,6 +93,23 @@ export default function Profile() {
           <Stat value={upcoming} label="Upcoming" icon="calendar-outline" onPress={() => router.push('/bookings')} />
           <Stat value={completed} label="Completed" icon="checkmark-done-outline" onPress={() => router.push('/bookings')} />
           <Stat value={favIds.length} label="Favourites" icon="heart-outline" onPress={() => router.push('/favourites')} />
+        </Animated.View>
+
+        {/* Salon owner entry */}
+        <Animated.View entering={enterItem(2)}>
+          <PressableScale onPress={() => router.push(mySalon ? '/barber/dashboard' : '/barber/register')}
+            style={{ backgroundColor: colors.heading, borderRadius: 16, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="storefront-outline" size={22} color={colors.white} />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={{ fontFamily: fonts.semibold, fontSize: 15, color: colors.white }}>{mySalon ? 'My salon dashboard' : 'Register your salon'}</Text>
+              <Text style={{ fontFamily: fonts.regular, fontSize: 12, color: '#A9AEBB' }}>
+                {mySalon ? `${mySalon.name} · manage bookings` : 'Barbers & salon owners: get booked on SalonMate'}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color="#A9AEBB" />
+          </PressableScale>
         </Animated.View>
 
         <Section title="Account" index={2}>
