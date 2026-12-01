@@ -18,7 +18,7 @@ export default function SalonDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const salon = getSalon(id);
   const { user } = useAuth();
-  const fav = useFavourites(user?.id);
+  const fav = useFavourites(user?.uid);
   const { draft, update } = useBooking();
 
   useEffect(() => { if (draft.salonId !== id) update({ salonId: id, serviceIds: [], stylistId: undefined, date: undefined, time: undefined }); }, [id]);

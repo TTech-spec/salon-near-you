@@ -1,63 +1,43 @@
-import type { Session, User } from '@supabase/supabase-js';
+import { onAuthStateChanged, signInAnonymously, signOut as fbSignOut, updateProfile, User } from 'firebase/auth';
+import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
-import { isSupabaseConfigured, supabase } from './supabase';
-
-const isEmail = (v: string) => v.includes('@');
-/** Supabase wants phone numbers in E.164 format, e.g. +2348012345678. */
-const normalisePhone = (v: string) => { const d = v.replace(/[^\d+]/g, ''); return d.startsWith('+') ? d : `+${d}`; };
+import { auth, db, isFirebaseConfigured } from './firebase';
 
 type AuthCtx = {
   user: User | null;
-  session: Session | null;
   loading: boolean;
-  /** Sends a one-time code by email (or SMS for phone numbers). Creates the account if it doesn't exist. */
-  sendCode: (contact: string) => Promise<void>;
-  /** Checks the code and signs the user in. */
-  verifyCode: (contact: string, code: string) => Promise<void>;
+  /** Completes sign-in after the verification step and stores the contact on the user's profile. */
+  completeSignIn: (contact: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
 const Ctx = createContext<AuthCtx | null>(null);
 
-function requireConfig() {
-  if (!isSupabaseConfigured) throw new Error('Supabase is not configured. Add your URL and anon key to .env (see .env.example).');
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(isFirebaseConfigured);
 
   useEffect(() => {
-    if (!isSupabaseConfigured) return;
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false); });
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
-    return () => data.subscription.unsubscribe();
+    if (!isFirebaseConfigured) return;
+    return onAuthStateChanged(auth, (u) => {
+      setUser(u);
+      setLoading(false);
+    });
   }, []);
 
-  async function sendCode(contact: string) {
-    requireConfig();
-    const { error } = isEmail(contact)
-      ? await supabase.auth.signInWithOtp({ email: contact.trim(), options: { shouldCreateUser: true } })
-      : await supabase.auth.signInWithOtp({ phone: normalisePhone(contact), options: { shouldCreateUser: true } });
-    if (error) throw error;
-  }
-
-  async function verifyCode(contact: string, code: string) {
-    requireConfig();
-    const { data, error } = isEmail(contact)
-      ? await supabase.auth.verifyOtp({ email: contact.trim(), token: code, type: 'email' })
-      : await supabase.auth.verifyOtp({ phone: normalisePhone(contact), token: code, type: 'sms' });
-    if (error) throw error;
-    if (data.user) {
-      // Keep a public profile row in sync (table + RLS are in supabase/schema.sql).
-      await supabase.from('profiles').upsert({ id: data.user.id, contact: contact.trim() });
-    }
+  async function completeSignIn(contact: string) {
+    if (!isFirebaseConfigured) throw new Error('Firebase is not configured. Add your keys to .env (see .env.example).');
+    // NOTE: the 4-digit code screen is UI only. Real OTP delivery needs Firebase Phone Auth
+    // (requires a dev build) or a Cloud Function that emails a code. Until then the user
+    // is signed in anonymously and their email/phone is saved on their profile.
+    const cred = auth.currentUser ? { user: auth.currentUser } : await signInAnonymously(auth);
+    await updateProfile(cred.user, { displayName: contact });
+    await setDoc(doc(db, 'users', cred.user.uid), { contact, updatedAt: serverTimestamp() }, { merge: true });
+    setUser(auth.currentUser);
   }
 
   return (
-    <Ctx.Provider value={{ session, user: session?.user ?? null, loading, sendCode, verifyCode, signOut: async () => { await supabase.auth.signOut(); } }}>
-      {children}
-    </Ctx.Provider>
+    <Ctx.Provider value={{ user, loading, completeSignIn, signOut: () => fbSignOut(auth) }}>{children}</Ctx.Provider>
   );
 }
 
@@ -66,6 +46,3 @@ export function useAuth() {
   if (!v) throw new Error('useAuth must be used inside AuthProvider');
   return v;
 }
-
-/** Name shown in the UI: email or phone. */
-export const displayName = (u: User | null) => u?.email || u?.phone || 'Guest';
