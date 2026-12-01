@@ -4,6 +4,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
+import { enterItem, Pop } from '../../components/motion';
 import { AppBar, Button, Card, H, Rating, s } from '../../components/ui';
 import { colors, fonts, radius } from '../../constants/theme';
 import { useAuth } from '../../lib/auth';
@@ -31,12 +33,14 @@ export default function SalonDetails() {
     <SafeAreaView style={s.screen}>
       <AppBar title="" right={
         <Pressable hitSlop={10} onPress={() => fav.toggle(salon.id)} accessibilityLabel="Toggle favourite">
-          <Ionicons name={isFav ? 'heart' : 'heart-outline'} size={24} color={isFav ? colors.favRed : colors.heading} />
+          <Pop trigger={isFav}><Ionicons name={isFav ? 'heart' : 'heart-outline'} size={24} color={isFav ? colors.favRed : colors.heading} /></Pop>
         </Pressable>
       } />
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 24, gap: 16, paddingBottom: 100 }}>
-        <Image source={salon.image} contentFit="cover" style={{ height: 180, borderRadius: radius.md }} />
-        <View style={{ gap: 8 }}>
+        <Animated.View entering={FadeIn.duration(400)}>
+          <Image source={salon.image} contentFit="cover" style={{ height: 180, borderRadius: radius.md }} />
+        </Animated.View>
+        <Animated.View entering={FadeInDown.delay(100).duration(400)} style={{ gap: 8 }}>
           <Text style={{ fontFamily: fonts.bold, fontSize: 20, color: colors.heading }}>{salon.name}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Image source={require('../../assets/figma/ic-pin.png')} style={{ width: 19, height: 19 }} />
@@ -45,21 +49,25 @@ export default function SalonDetails() {
           <Rating rating={salon.rating} reviews={salon.reviews} />
           <Text style={[s.body, { lineHeight: 21 }]}>{salon.about}</Text>
           <Text style={[s.body, { color: colors.heading }]}>{salon.hours}</Text>
-        </View>
+        </Animated.View>
         <H style={{ marginTop: 8 }}>Select Services</H>
-        {services.map((sv) => {
+        {services.map((sv, i) => {
           const on = draft.serviceIds.includes(sv.id);
           return (
-            <Card key={sv.id} onPress={() => toggleSvc(sv.id)} style={on && { borderWidth: 1, borderColor: colors.primary }}>
+            <Animated.View key={sv.id} entering={enterItem(i + 2)}>
+            <Card onPress={() => toggleSvc(sv.id)} style={on && { borderWidth: 1, borderColor: colors.primary }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <View style={{ flex: 1, gap: 4 }}>
                   <Text style={{ fontFamily: fonts.medium, fontSize: 16, color: colors.heading }}>{sv.name}</Text>
                   <Text style={s.body}>{sv.duration} min</Text>
                 </View>
                 <Text style={{ fontFamily: fonts.semibold, fontSize: 16, color: colors.heading }}>${sv.price}</Text>
-                <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={on ? colors.primary : colors.disabled} />
+                {on ? (
+                  <Animated.View key="on" entering={ZoomIn.springify().damping(12)}><Ionicons name="checkmark-circle" size={24} color={colors.primary} /></Animated.View>
+                ) : <Ionicons name="ellipse-outline" size={24} color={colors.disabled} />}
               </View>
             </Card>
+            </Animated.View>
           );
         })}
       </ScrollView>

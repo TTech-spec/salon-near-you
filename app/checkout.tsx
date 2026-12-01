@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { AppBar, Button, Card, H, Input, s } from '../components/ui';
 import { colors, fonts, radius } from '../constants/theme';
 import { useAuth } from '../lib/auth';
@@ -85,7 +86,7 @@ export default function Checkout() {
           </Pressable>
         ))}
         {method === 'card' && (
-          <View style={{ gap: 12 }}>
+          <Animated.View entering={FadeIn.duration(250)} style={{ gap: 12 }}>
             <Input placeholder="Card number" keyboardType="number-pad" value={card.number}
               onChangeText={(v) => setCard({ ...card, number: v.replace(/\D/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim() })} />
             <Input placeholder="Cardholder name" value={card.name} onChangeText={(v) => setCard({ ...card, name: v })} />
@@ -95,7 +96,7 @@ export default function Checkout() {
               <Input style={{ flex: 1 }} placeholder="CVV" keyboardType="number-pad" secureTextEntry value={card.cvv}
                 onChangeText={(v) => setCard({ ...card, cvv: v.replace(/\D/g, '').slice(0, 4) })} />
             </View>
-          </View>
+          </Animated.View>
         )}
       </ScrollView>
       <View style={{ position: 'absolute', left: 16, right: 16, bottom: 37 }}>
@@ -104,10 +105,10 @@ export default function Checkout() {
 
       <Modal visible={!!result} transparent animationType="fade">
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 26 }}>
-          <View style={{ backgroundColor: colors.white, borderRadius: radius.lg, padding: 24, alignItems: 'center', gap: 12 }}>
-            <View style={{ width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: result?.ok ? colors.primary : colors.red }}>
+          <Animated.View entering={ZoomIn.springify().damping(16)} style={{ backgroundColor: colors.white, borderRadius: radius.lg, padding: 24, alignItems: 'center', gap: 12 }}>
+            <Animated.View entering={ZoomIn.delay(200).springify().damping(8)} style={{ width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: result?.ok ? colors.primary : colors.red }}>
               <Ionicons name={result?.ok ? 'checkmark' : 'close'} size={34} color={colors.white} />
-            </View>
+            </Animated.View>
             <Text style={{ fontFamily: fonts.semibold, fontSize: 18, color: colors.heading }}>
               {result?.ok ? 'Your booking is confirmed!' : 'Payment Failed'}
             </Text>
@@ -125,7 +126,7 @@ export default function Checkout() {
                 <Button title="Change Payment Method" variant="outline" onPress={() => setResult(null)} />
               </>
             )}
-          </View>
+          </Animated.View>
         </View>
       </Modal>
     </SafeAreaView>

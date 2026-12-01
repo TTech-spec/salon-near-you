@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { Tabs } from 'expo-router';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
+import { Pop } from '../../components/motion';
 import { colors, fonts } from '../../constants/theme';
 
 const icons = {
@@ -22,8 +23,9 @@ export default function TabsLayout() {
           tabBarStyle: { borderTopLeftRadius: 10, borderTopRightRadius: 10, borderTopWidth: 0, height: 79, paddingTop: 8,
             shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 20, elevation: 8 },
           tabBarIcon: ({ focused }) => (
-            <Image source={icons[name]} style={{ width: 24, height: 24 }}
-              tintColor={focused ? colors.primary : colors.body} />
+            <Pop trigger={focused}>
+              <Image source={icons[name]} style={{ width: 24, height: 24 }} tintColor={focused ? colors.primary : colors.body} />
+            </Pop>
           ),
           tabBarLabel: ({ focused }) => (
             <Text style={{ fontFamily: fonts.medium, fontSize: 10, marginTop: 4, color: focused ? colors.primary : colors.body }}>{labels[name]}</Text>

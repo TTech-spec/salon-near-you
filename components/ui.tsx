@@ -6,6 +6,7 @@ import {
   ActivityIndicator, Pressable, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, View, ViewStyle,
 } from 'react-native';
 import { cardShadow, colors, fonts, radius } from '../constants/theme';
+import { PressableScale } from './motion';
 
 type ButtonProps = {
   title: string;
@@ -23,16 +24,13 @@ export function Button({ title, onPress, variant = 'primary', disabled, loading,
     : variant === 'apple' ? colors.black : variant === 'google' ? colors.google : variant === 'outline' ? colors.white : colors.primary;
   const fg = variant === 'google' ? colors.black : variant === 'outline' ? colors.primary : colors.white;
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       onPress={onPress}
       disabled={disabled || loading}
-      style={({ pressed }) => [
-        s.button, { backgroundColor: bg, opacity: pressed ? 0.85 : 1 },
-        variant === 'outline' && { borderWidth: 1, borderColor: colors.primary }, style,
-      ]}>
+      style={[s.button, { backgroundColor: bg }, variant === 'outline' && { borderWidth: 1, borderColor: colors.primary }, style]}>
       {loading ? <ActivityIndicator color={fg} /> : (<>{icon}<Text style={[s.buttonText, { color: fg }]}>{title}</Text></>)}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -60,8 +58,8 @@ export function AppBar({ title, right }: { title: string; right?: ReactNode }) {
 }
 
 export function Card({ children, style, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
-  const Comp: any = onPress ? Pressable : View;
-  return <Comp onPress={onPress} style={[s.card, style]}>{children}</Comp>;
+  if (onPress) return <PressableScale scaleTo={0.98} onPress={onPress} style={[s.card, style]}>{children}</PressableScale>;
+  return <View style={[s.card, style]}>{children}</View>;
 }
 
 export function H({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {

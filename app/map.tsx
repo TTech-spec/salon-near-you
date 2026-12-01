@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { FadeOutDown, SlideInDown } from 'react-native-reanimated';
 import { FiltersSheet } from '../components/FiltersSheet';
 import { SalonMap } from '../components/SalonMap';
 import { SalonPreviewCard } from '../components/SalonPreviewCard';
@@ -40,9 +41,10 @@ export default function MapScreen() {
       <View style={{ flex: 1 }}>
         <SalonMap salons={list} selected={selected} onSelect={setSelected} />
         {salon && (
-          <View style={{ position: 'absolute', left: 16, right: 16, bottom: 37 }}>
+          <Animated.View key={salon.id} entering={SlideInDown.springify().damping(18)} exiting={FadeOutDown.duration(150)}
+            style={{ position: 'absolute', left: 16, right: 16, bottom: 37 }}>
             <SalonPreviewCard salon={salon} />
-          </View>
+          </Animated.View>
         )}
       </View>
       <FiltersSheet visible={showFilters} onClose={() => setShowFilters(false)} />

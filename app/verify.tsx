@@ -2,6 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { ZoomIn } from 'react-native-reanimated';
+import { useShake } from '../components/motion';
 import { AppBar, Button, s } from '../components/ui';
 import { colors, fonts, radius } from '../constants/theme';
 import { useAuth } from '../lib/auth';
@@ -17,6 +19,7 @@ export default function Verify() {
   const [busy, setBusy] = useState(false);
   const [focused, setFocused] = useState(false);
   const ref = useRef<any>(null);
+  const { style: shakeStyle, shake } = useShake();
 
   async function submit() {
     setBusy(true); setError(null);
@@ -25,6 +28,7 @@ export default function Verify() {
       router.replace('/home');
     } catch (e: any) {
       setError(e.message ?? 'Something went wrong. Please try again.');
+      shake();
     } finally { setBusy(false); }
   }
 
@@ -37,6 +41,7 @@ export default function Verify() {
           We've sent a 4-digit code to <Text style={{ color: colors.heading }}>{contact}</Text>. Enter it below to continue.
         </Text>
 
+        <Animated.View style={shakeStyle}>
         <Pressable onPress={() => ref.current?.focus()} style={{ flexDirection: 'row', gap: 16, justifyContent: 'center', marginTop: 32 }}>
           {Array.from({ length: LEN }).map((_, i) => {
             const active = focused && i === Math.min(code.length, LEN - 1);
@@ -44,11 +49,15 @@ export default function Verify() {
             return (
               <View key={i} style={{ width: 60, height: 60, borderRadius: radius.md, borderWidth: 1, borderColor: border,
                 backgroundColor: code[i] || active ? colors.white : colors.input, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontFamily: fonts.semibold, fontSize: 22, color: error ? colors.red : colors.heading }}>{code[i] ?? ''}</Text>
+                {code[i] ? (
+                  <Animated.Text key={code[i] + i} entering={ZoomIn.springify().damping(14)}
+                    style={{ fontFamily: fonts.semibold, fontSize: 22, color: error ? colors.red : colors.heading }}>{code[i]}</Animated.Text>
+                ) : null}
               </View>
             );
           })}
         </Pressable>
+        </Animated.View>
         <TextInput
           ref={ref} value={code} autoFocus maxLength={LEN} keyboardType="number-pad" textContentType="oneTimeCode"
           onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}

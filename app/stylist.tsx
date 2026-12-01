@@ -2,6 +2,8 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated from 'react-native-reanimated';
+import { enterItem } from '../components/motion';
 import { AppBar, Button, Card, s } from '../components/ui';
 import { colors, fonts, radius } from '../constants/theme';
 import { useBooking } from '../lib/booking';
@@ -21,10 +23,11 @@ export default function StylistSelect() {
     <SafeAreaView style={s.screen}>
       <AppBar title="Choose your stylist" />
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 24, gap: 16, paddingBottom: 120 }}>
-        {options.map((o) => {
+        {options.map((o, i) => {
           const on = draft.stylistId === o.id;
           return (
-            <Card key={o.id} onPress={() => update({ stylistId: o.id })}
+            <Animated.View key={o.id} entering={enterItem(i)}>
+            <Card onPress={() => update({ stylistId: o.id })}
               style={{ borderWidth: 1, borderColor: on ? colors.primary : 'transparent' }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
                 {o.image ? (
@@ -46,6 +49,7 @@ export default function StylistSelect() {
                 )}
               </View>
             </Card>
+            </Animated.View>
           );
         })}
       </ScrollView>

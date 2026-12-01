@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { colors, fonts, radius } from '../constants/theme';
 import type { Salon } from '../lib/data';
+import { Pop } from './motion';
 import { Card, Rating } from './ui';
 
 /** Figma "Salon Preview Card" (node 1:1270). */
@@ -19,7 +20,7 @@ export function SalonPreviewCard({ salon, favourite, onToggleFavourite }: {
             <Text style={{ fontFamily: fonts.medium, fontSize: 16, color: colors.heading }}>{salon.name}</Text>
             {onToggleFavourite ? (
               <Pressable hitSlop={10} onPress={onToggleFavourite} accessibilityLabel="Toggle favourite">
-                <Ionicons name={favourite ? 'heart' : 'heart-outline'} size={20} color={favourite ? colors.favRed : colors.body} />
+                <Pop trigger={favourite}><Ionicons name={favourite ? 'heart' : 'heart-outline'} size={20} color={favourite ? colors.favRed : colors.body} /></Pop>
               </Pressable>
             ) : (
               <Text style={{ fontFamily: fonts.medium, fontSize: 12, color: colors.body }}>{salon.distance}</Text>

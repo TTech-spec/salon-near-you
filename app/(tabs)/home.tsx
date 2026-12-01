@@ -3,6 +3,8 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
+import { enterItem, PressableScale } from '../../components/motion';
 import { SalonPreviewCard } from '../../components/SalonPreviewCard';
 import { H, Input, s } from '../../components/ui';
 import { cardShadow, colors, fonts, radius } from '../../constants/theme';
@@ -48,7 +50,7 @@ export default function Home() {
             icon={<Image source={require('../../assets/figma/ic-search.png')} style={{ width: 20, height: 20 }} />} />
 
           {/* Promo banner */}
-          <View style={{ height: 150, borderRadius: radius.md, overflow: 'hidden' }}>
+          <Animated.View entering={enterItem(1)} style={{ height: 150, borderRadius: radius.md, overflow: 'hidden' }}>
             <Image source={require('../../assets/figma/promo.png')} contentFit="cover" style={{ position: 'absolute', inset: 0 } as any} />
             <View style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.2)' } as any} />
             <View style={{ position: 'absolute', left: -182, top: -177, width: 354, height: 354, borderRadius: 177, backgroundColor: 'rgba(35,90,255,0.75)' }} />
@@ -61,7 +63,7 @@ export default function Home() {
               style={{ position: 'absolute', left: 15, top: 99, height: 32, paddingHorizontal: 10, borderRadius: 8, backgroundColor: colors.white, justifyContent: 'center' }}>
               <Text style={{ fontFamily: fonts.medium, fontSize: 12, color: colors.heading }}>Book Now</Text>
             </Pressable>
-          </View>
+          </Animated.View>
         </View>
 
         {/* Services */}
@@ -71,12 +73,12 @@ export default function Home() {
           {categories.map((c) => {
             const on = c.id === category;
             return (
-              <Pressable key={c.id} onPress={() => setCategory(on ? null : c.id)}
+              <PressableScale key={c.id} scaleTo={0.94} onPress={() => setCategory(on ? null : c.id)}
                 style={{ height: 40, paddingHorizontal: 10, borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 8,
                   backgroundColor: on ? colors.primary : colors.white, ...cardShadow }}>
                 <Image source={c.icon} style={{ width: 18, height: 18 }} tintColor={on ? colors.white : colors.placeholder} />
                 <Text style={{ fontFamily: fonts.medium, fontSize: 12, color: on ? colors.white : colors.placeholder }}>{c.label}</Text>
-              </Pressable>
+              </PressableScale>
             );
           })}
         </ScrollView>
@@ -90,8 +92,12 @@ export default function Home() {
           </Pressable>
         </View>
         <View style={{ gap: 16, marginTop: 24 }}>
-          {list.map((x) => <SalonPreviewCard key={x.id} salon={x} />)}
-          {list.length === 0 && <Text style={[s.body, { textAlign: 'center' }]}>No salons match your search.</Text>}
+          {list.map((x, i) => (
+            <Animated.View key={x.id} entering={enterItem(i + 2)} layout={LinearTransition.springify().damping(18)}>
+              <SalonPreviewCard salon={x} />
+            </Animated.View>
+          ))}
+          {list.length === 0 && <Animated.Text entering={FadeIn} style={[s.body, { textAlign: 'center' }]}>No salons match your search.</Animated.Text>}
         </View>
       </ScrollView>
     </SafeAreaView>

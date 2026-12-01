@@ -45,6 +45,17 @@ Data model:
 | Map view + filters sheet | `/map` |
 | Cancel booking / Remove favourite sheets | inside Bookings & Favourites |
 
+## Animations
+
+Built with `react-native-reanimated` (helpers in `components/motion.tsx`):
+- **Press feedback**: buttons, cards, chips and date tiles spring down when pressed (`PressableScale`).
+- **Entrances**: list items fade up in a stagger (`enterItem(i)`); splash logo zooms in; sign-in background slowly zooms out while the form slides up.
+- **Feedback**: verify code boxes shake on error and digits pop in; favourite hearts and active tab icons pop (`Pop`); selected services show a bouncy check.
+- **Layout**: lists animate reordering/removal (filters, removing a favourite, cancelling a booking); the map card slides up when a pin is tapped; the payment result popup zooms in.
+- **Screens**: slide-from-right navigation, fade between auth and tabs, slide-up for search and receipt.
+
+Entrance animations follow the phone's "Reduce motion" accessibility setting.
+
 ## Not production-ready yet
 - **Verification code**: the 4-digit screen is UI only; sign-in uses Firebase Anonymous auth and stores the
   email/phone on the profile. For real codes use Firebase Phone Auth (needs an Expo dev build) or a Cloud Function that emails a code.

@@ -3,6 +3,8 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated from 'react-native-reanimated';
+import { enterItem } from '../components/motion';
 import { AppBar, Input, s } from '../components/ui';
 import { colors, fonts } from '../constants/theme';
 import { popularLocations } from '../lib/data';
@@ -38,11 +40,13 @@ export default function SearchLocation() {
               {!q && <Pressable onPress={clearRecent} hitSlop={8}><Text style={{ fontFamily: fonts.medium, fontSize: 12, color: colors.primary }}>Clear</Text></Pressable>}
             </View>
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 16, paddingVertical: 8 }}>
-              {list.map((loc) => (
-                <Pressable key={loc} onPress={() => pick(loc)} style={{ height: 40, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              {list.map((loc, i) => (
+                <Animated.View key={loc} entering={enterItem(i)}>
+                <Pressable onPress={() => pick(loc)} style={{ height: 40, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <Image source={require('../assets/figma/ic-pin.png')} style={{ width: 20, height: 20 }} />
                   <Text style={{ flex: 1, fontFamily: fonts.regular, fontSize: 14, color: colors.heading }}>{loc}</Text>
                 </Pressable>
+                </Animated.View>
               ))}
               {q && results.length === 0 && (
                 <Pressable onPress={() => pick(q.trim())} style={{ height: 40, justifyContent: 'center' }}>

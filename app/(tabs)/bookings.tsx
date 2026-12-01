@@ -3,7 +3,9 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
 import { ConfirmSheet } from '../../components/BottomSheet';
+import { enterItem } from '../../components/motion';
 import { Button, Card, Empty, s } from '../../components/ui';
 import { colors, fonts, radius } from '../../constants/theme';
 import { useAuth } from '../../lib/auth';
@@ -34,7 +36,11 @@ export default function Bookings() {
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
         {items.length === 0 && <Empty icon="calendar-outline" text={`No ${tab} bookings yet.`} />}
-        {items.map((b) => <BookingCard key={b.id} booking={b} />)}
+        {items.map((b, i) => (
+          <Animated.View key={`${tab}-${b.id}`} entering={enterItem(i)} exiting={FadeOut.duration(150)} layout={LinearTransition}>
+            <BookingCard booking={b} />
+          </Animated.View>
+        ))}
       </ScrollView>
     </SafeAreaView>
   );

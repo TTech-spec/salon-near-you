@@ -22,7 +22,13 @@ export default function RootLayout() {
         <LocationProvider>
           <FiltersProvider>
             <BookingProvider>
-              <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#fff' } }} />
+              <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#fff' }, animation: 'slide_from_right' }}>
+                <Stack.Screen name="index" options={{ animation: 'fade' }} />
+                <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
+                <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+                <Stack.Screen name="search-location" options={{ animation: 'slide_from_bottom' }} />
+                <Stack.Screen name="receipt" options={{ animation: 'slide_from_bottom' }} />
+              </Stack>
             </BookingProvider>
           </FiltersProvider>
         </LocationProvider>

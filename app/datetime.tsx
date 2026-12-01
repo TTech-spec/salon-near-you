@@ -3,6 +3,8 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated from 'react-native-reanimated';
+import { enterItem, PressableScale } from '../components/motion';
 import { AppBar, Button, H, s } from '../components/ui';
 import { cardShadow, colors, fonts, radius } from '../constants/theme';
 import { useBooking } from '../lib/booking';
@@ -30,12 +32,12 @@ export default function DateTime() {
           {days.map((d) => {
             const on = selected === iso(d);
             return (
-              <Pressable key={iso(d)} onPress={() => update({ date: iso(d), time: undefined })}
+              <PressableScale key={iso(d)} scaleTo={0.94} onPress={() => update({ date: iso(d), time: undefined })}
                 style={{ flex: 1, height: 72, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', gap: 4,
                   backgroundColor: on ? colors.primaryTint : colors.white, borderWidth: 1, borderColor: on ? colors.primary : colors.border, ...cardShadow }}>
                 <Text style={{ fontFamily: fonts.regular, fontSize: 12, color: on ? colors.primary : colors.body }}>{DOW[d.getDay()]}</Text>
                 <Text style={{ fontFamily: fonts.semibold, fontSize: 16, color: on ? colors.primary : colors.heading }}>{d.getDate()}</Text>
-              </Pressable>
+              </PressableScale>
             );
           })}
           <Pressable onPress={() => setCalendar(true)}
@@ -50,16 +52,18 @@ export default function DateTime() {
 
         <H style={{ fontSize: 16, marginTop: 8 }}>Select Time</H>
         {!selected && <Text style={s.body}>Pick a date to see available times.</Text>}
-        {selected && timeSlots.map((t) => {
+        {selected && timeSlots.map((t, i) => {
           const off = unavailable(t);
           const on = draft.time === t;
           return (
-            <Pressable key={t} disabled={off} onPress={() => update({ time: t })}
+            <Animated.View key={`${selected}-${t}`} entering={enterItem(i)}>
+            <PressableScale disabled={off} onPress={() => update({ time: t })}
               style={{ height: 48, borderRadius: radius.md, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
                 borderWidth: 1, borderColor: on ? colors.primary : colors.border, backgroundColor: off ? colors.input : on ? colors.primaryTint : colors.white }}>
               <Text style={{ fontFamily: fonts.medium, fontSize: 14, color: off ? colors.placeholder : colors.heading }}>{t}</Text>
               <Text style={{ fontFamily: fonts.regular, fontSize: 12, color: off ? colors.placeholder : colors.success }}>{off ? 'Unavailable' : 'Available'}</Text>
-            </Pressable>
+            </PressableScale>
+            </Animated.View>
           );
         })}
       </ScrollView>

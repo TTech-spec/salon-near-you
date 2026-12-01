@@ -3,6 +3,7 @@ import { Redirect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
+import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { colors, fonts } from '../constants/theme';
 import { useAuth } from '../lib/auth';
 
@@ -17,8 +18,8 @@ export default function Splash() {
     <View style={{ flex: 1, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
       <StatusBar style="light" />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Ionicons name="cut" size={30} color={colors.white} />
-        <Text style={{ fontFamily: fonts.bold, fontSize: 26, color: colors.white }}>SalonMate</Text>
+        <Animated.View entering={ZoomIn.springify().damping(12)}><Ionicons name="cut" size={30} color={colors.white} /></Animated.View>
+        <Animated.Text entering={FadeIn.delay(250).duration(500)} style={{ fontFamily: fonts.bold, fontSize: 26, color: colors.white }}>SalonMate</Animated.Text>
       </View>
     </View>
   );
