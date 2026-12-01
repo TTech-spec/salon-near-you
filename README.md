@@ -13,7 +13,6 @@ build for the App Store / Play Store with EAS (`npx eas build`).
 
 ```bash
 npm install
-cp .env.example .env   # then fill in your Firebase web app config
 npx expo start         # press i / a / w for iOS, Android, web
 ```
 
