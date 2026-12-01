@@ -1,6 +1,6 @@
 import {
   createUserWithEmailAndPassword, onAuthStateChanged, sendEmailVerification, sendPasswordResetEmail,
-  signInWithEmailAndPassword, signOut as fbSignOut, User,
+  signInWithEmailAndPassword, signOut as fbSignOut, updateProfile, User,
 } from 'firebase/auth';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
@@ -11,7 +11,9 @@ type AuthCtx = {
   loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   /** Creates the account, saves a profile and sends a (free) verification email. */
-  signUp: (email: string, password: string) => Promise<void>;
+  signUp: (email: string, password: string, name?: string) => Promise<void>;
+  updateName: (name: string) => Promise<void>;
+  resendVerification: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -51,10 +53,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signInWithEmailAndPassword(auth, email.trim(), password);
   }
 
-  async function signUp(email: string, password: string) {
+  async function signUp(email: string, password: string, name?: string) {
     requireConfig();
     const { user: u } = await createUserWithEmailAndPassword(auth, email.trim(), password);
-    await setDoc(doc(db, 'users', u.uid), { email: u.email, createdAt: serverTimestamp() }, { merge: true });
+    if (name?.trim()) await updateProfile(u, { displayName: name.trim() });
+    await setDoc(doc(db, 'users', u.uid), { email: u.email, name: name?.trim() ?? null, createdAt: serverTimestamp() }, { merge: true });
+    setUser({ ...u } as User);
     sendEmailVerification(u).catch(() => {}); // free; not required to use the app
   }
 
@@ -63,8 +67,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await sendPasswordResetEmail(auth, email.trim());
   }
 
+  async function updateName(name: string) {
+    const u = auth.currentUser;
+    if (!u) return;
+    await updateProfile(u, { displayName: name.trim() });
+    await setDoc(doc(db, 'users', u.uid), { name: name.trim() }, { merge: true });
+    setUser({ ...u } as User); // new object so screens re-render with the new name
+  }
+
+  async function resendVerification() {
+    if (auth.currentUser) await sendEmailVerification(auth.currentUser);
+  }
+
   return (
-    <Ctx.Provider value={{ user, loading, signIn, signUp, resetPassword, signOut: () => fbSignOut(auth) }}>{children}</Ctx.Provider>
+    <Ctx.Provider value={{ user, loading, signIn, signUp, updateName, resendVerification, resetPassword, signOut: () => fbSignOut(auth) }}>
+      {children}
+    </Ctx.Provider>
   );
 }
 

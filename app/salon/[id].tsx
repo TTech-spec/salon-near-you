@@ -6,6 +6,8 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { enterItem, Pop } from '../../components/motion';
+import { openDirections } from '../../components/osm';
+import { OsmMap } from '../../components/OsmMap';
 import { AppBar, Button, Card, H, Rating, s } from '../../components/ui';
 import { colors, fonts, radius } from '../../constants/theme';
 import { useAuth } from '../../lib/auth';
@@ -50,6 +52,14 @@ export default function SalonDetails() {
           <Text style={[s.body, { lineHeight: 21 }]}>{salon.about}</Text>
           <Text style={[s.body, { color: colors.heading }]}>{salon.hours}</Text>
         </Animated.View>
+        <H style={{ marginTop: 8 }}>Location</H>
+        <Animated.View entering={enterItem(1)} style={{ height: 160, borderRadius: radius.md, overflow: 'hidden' }}>
+          <OsmMap markers={[{ id: salon.id, lat: salon.lat, lng: salon.lng }]} selected={salon.id} interactive={false} />
+        </Animated.View>
+        <Pressable onPress={() => openDirections(salon.lat, salon.lng)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
+          <Ionicons name="navigate-outline" size={18} color={colors.primary} />
+          <Text style={{ fontFamily: fonts.medium, fontSize: 14, color: colors.primary }}>Get directions</Text>
+        </Pressable>
         <H style={{ marginTop: 8 }}>Select Services</H>
         {services.map((sv, i) => {
           const on = draft.serviceIds.includes(sv.id);

@@ -60,5 +60,7 @@ Entrance animations follow the phone's "Reduce motion" accessibility setting.
 - **Apple / Google sign-in**: buttons show a notice; wire up `expo-apple-authentication` / Google OAuth.
 - **Payments** are simulated; add Stripe via a Cloud Function.
 - **Salon catalogue** is bundled in `lib/data.ts`; move it to a Firestore `salons` collection when you have real data.
-- **Maps**: work in Expo Go out of the box. For a store build on Android, add a Google Maps API key
-  (`android.config.googleMaps.apiKey` in `app.json`). On web the map shows a simple pin grid.
+- **Maps** use **OpenStreetMap** tiles (free, no API key) via `react-native-maps` `UrlTile` on phones and a
+  built-in tile renderer on web (`components/OsmMap*.tsx`). The public OSM tile server is fine for testing and small
+  apps; for heavy traffic switch `OSM_TILE_URL` in `components/osm.ts` to a hosted provider (e.g. MapTiler, Stadia).
+  Android store builds still need a Google Maps API key for `react-native-maps` itself.

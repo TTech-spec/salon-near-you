@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeOutDown, SlideInDown } from 'react-native-reanimated';
 import { FiltersSheet } from '../components/FiltersSheet';
-import { SalonMap } from '../components/SalonMap';
+import { OsmMap } from '../components/OsmMap';
 import { SalonPreviewCard } from '../components/SalonPreviewCard';
 import { AppBar, Input, s } from '../components/ui';
 import { colors, radius } from '../constants/theme';
@@ -39,7 +39,7 @@ export default function MapScreen() {
         </Pressable>
       </View>
       <View style={{ flex: 1 }}>
-        <SalonMap salons={list} selected={selected} onSelect={setSelected} />
+        <OsmMap markers={list.map((x) => ({ id: x.id, lat: x.lat, lng: x.lng, label: x.name }))} selected={selected} onSelect={setSelected} />
         {salon && (
           <Animated.View key={salon.id} entering={SlideInDown.springify().damping(18)} exiting={FadeOutDown.duration(150)}
             style={{ position: 'absolute', left: 16, right: 16, bottom: 37 }}>
