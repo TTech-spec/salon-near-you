@@ -17,10 +17,10 @@ export default function SignIn() {
   const zoom = useSharedValue(1.12);
   useEffect(() => { zoom.value = withTiming(1, { duration: 6000, easing: Easing.out(Easing.quad) }); }, []);
   const bg = useAnimatedStyle(() => ({ transform: [{ scale: zoom.value }] }));
-  const valid = /\S+@\S+\.\S+/.test(contact) || /^\+?\d{7,}$/.test(contact.replace(/\s/g, ''));
+  const valid = /\S+@\S+\.\S+/.test(contact.trim());
 
   const social = (name: string) =>
-    Alert.alert(`Continue with ${name}`, `${name} sign-in needs native OAuth set up in your Firebase project. See README.`);
+    Alert.alert(`Continue with ${name}`, `${name} sign-in is coming soon. Please continue with your email for now.`);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.black }}>
@@ -37,14 +37,14 @@ export default function SignIn() {
           <Animated.View entering={FadeInDown.delay(350).duration(600)} style={{ gap: 18 }}>
             <View style={{ gap: 24 }}>
               <Input
-                placeholder="Enter your email or phone number."
+                placeholder="Enter your email address."
                 value={contact}
                 onChangeText={setContact}
                 autoCapitalize="none"
                 keyboardType="email-address"
                 autoComplete="email"
               />
-              <Button title="Continue" disabled={!valid} onPress={() => router.push({ pathname: '/verify', params: { contact } })} />
+              <Button title="Continue" disabled={!valid} onPress={() => router.push({ pathname: '/password', params: { email: contact.trim() } })} />
             </View>
             <Text style={{ fontFamily: fonts.regular, fontSize: 16, color: colors.white, textAlign: 'center' }}>Or</Text>
             <View style={{ gap: 16 }}>

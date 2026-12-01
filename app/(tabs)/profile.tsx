@@ -15,7 +15,7 @@ export default function Profile() {
         <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="person" size={40} color={colors.primary} />
         </View>
-        <Text style={{ fontFamily: fonts.medium, fontSize: 16, color: colors.heading }}>{user?.displayName ?? 'Guest'}</Text>
+        <Text style={{ fontFamily: fonts.medium, fontSize: 16, color: colors.heading }}>{user?.email ?? 'Guest'}</Text>
       </View>
       <View style={{ flex: 1 }} />
       <Button title="Sign out" variant="outline" onPress={async () => { await signOut(); router.replace('/sign-in'); }} />
