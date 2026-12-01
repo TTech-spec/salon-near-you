@@ -40,9 +40,9 @@ export default function Checkout() {
     if (!user || !salon || !draft.date || !draft.time) return;
     setBusy(true);
     try {
-      // Payment is simulated. Plug in Stripe (via a Firebase Cloud Function) before going live.
+      // Payment is simulated. Plug in Paystack/Stripe (via a Supabase Edge Function) before going live.
       const id = await createBooking({
-        userId: user.uid, salonId: salon.id, serviceIds: draft.serviceIds, stylistId: draft.stylistId ?? 'any',
+        userId: user.id, salonId: salon.id, serviceIds: draft.serviceIds, stylistId: draft.stylistId ?? 'any',
         date: draft.date, time: draft.time, total, paymentMethod: method,
       });
       setResult({ ok: true, id });

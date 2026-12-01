@@ -19,7 +19,7 @@ const tabs: { key: BookingStatus; label: string }[] = [
 /** Figma "Bookings - Upcoming / Completed / Cancelled". */
 export default function Bookings() {
   const { user } = useAuth();
-  const all = useBookings(user?.uid);
+  const all = useBookings(user?.id);
   const [tab, setTab] = useState<BookingStatus>('upcoming');
   const items = all.filter((b) => b.status === tab);
 

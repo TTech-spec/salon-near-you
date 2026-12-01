@@ -1,20 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { doc, getDoc } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppBar, Button, s } from '../components/ui';
 import { colors, fonts } from '../constants/theme';
 import { getSalon, getStylist, services } from '../lib/data';
-import type { Booking } from '../lib/db';
-import { db } from '../lib/firebase';
+import { Booking, getBooking } from '../lib/db';
 
 /** Figma "Receipt" screen. */
 export default function Receipt() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [b, setB] = useState<Booking | null>(null);
-  useEffect(() => { if (id) getDoc(doc(db, 'bookings', id)).then((d) => d.exists() && setB({ id: d.id, ...(d.data() as any) })); }, [id]);
+  useEffect(() => { if (id) getBooking(id).then(setB).catch((e) => console.warn('receipt', e.message)); }, [id]);
 
   if (!b) return <SafeAreaView style={s.screen}><AppBar title="Receipt" /><ActivityIndicator style={{ marginTop: 40 }} /></SafeAreaView>;
   const salon = getSalon(b.salonId);

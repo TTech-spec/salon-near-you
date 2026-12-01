@@ -14,7 +14,7 @@ import { useFavourites } from '../../lib/db';
 /** Figma "Favourites". */
 export default function Favourites() {
   const { user } = useAuth();
-  const { ids, toggle } = useFavourites(user?.uid);
+  const { ids, toggle } = useFavourites(user?.id);
   const list = salons.filter((x) => ids.includes(x.id));
   const [removing, setRemoving] = useState<string | null>(null);
   const target = salons.find((x) => x.id === removing);
