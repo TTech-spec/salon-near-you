@@ -76,15 +76,15 @@ function BookingCard({ booking }: { booking: Booking }) {
       </View>
       {booking.status === 'upcoming' && (
         <View style={{ flexDirection: 'row', gap: 12 }}>
-          <Button title="Cancel Booking" variant="outline" onPress={cancel} style={{ flex: 1, height: 40 }} />
-          <Button title="View Receipt" onPress={() => router.push({ pathname: '/receipt', params: { id: booking.id } })} style={{ flex: 1, height: 40 }} />
+          <Button title="Cancel" variant="danger" size="md" onPress={cancel} style={{ flex: 1 }} />
+          <Button title="View receipt" variant="secondary" size="md" onPress={() => router.push({ pathname: '/receipt', params: { id: booking.id } })} style={{ flex: 1 }} />
         </View>
       )}
       {booking.status === 'completed' && (
-        <Button title="Book Again" onPress={() => router.push(`/salon/${booking.salonId}`)} style={{ height: 40 }} />
+        <Button title="Book again" size="md" onPress={() => router.push(`/salon/${booking.salonId}`)} />
       )}
       {booking.status === 'cancelled' && (
-        <Button title="Re-Book" variant="outline" onPress={() => router.push(`/salon/${booking.salonId}`)} style={{ height: 40 }} />
+        <Button title="Book again" variant="secondary" size="md" onPress={() => router.push(`/salon/${booking.salonId}`)} />
       )}
       <ConfirmSheet visible={step === 'confirm'} onClose={() => setStep('none')} destructive icon="close-circle-outline"
         title="Cancel Booking" message={`Are you sure you want to cancel your booking at ${salon?.name} on ${date}? This can't be undone.`}

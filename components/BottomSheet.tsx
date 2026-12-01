@@ -40,7 +40,7 @@ export function ConfirmSheet({ visible, onClose, title, message, confirmLabel, c
       </View>
       {children}
       <View style={{ gap: 12, marginTop: 24 }}>
-        <Button title={confirmLabel} onPress={onConfirm} loading={loading} style={destructive && { backgroundColor: colors.red }} />
+        <Button title={confirmLabel} onPress={onConfirm} loading={loading} style={destructive && { backgroundColor: colors.red, shadowColor: colors.red }} />
         <Button title={cancelLabel} variant="outline" onPress={onClose} />
       </View>
     </BottomSheet>

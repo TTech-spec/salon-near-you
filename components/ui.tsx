@@ -11,28 +11,57 @@ import { PressableScale } from './motion';
 type ButtonProps = {
   title: string;
   onPress?: () => void;
-  variant?: 'primary' | 'apple' | 'google' | 'outline';
+  /** primary: main action · secondary: soft blue · outline: neutral border · danger: destructive ·
+   *  ghost: text only · light: white button for blue/dark backgrounds · apple/google: sign-in brands */
+  variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost' | 'light' | 'apple' | 'google';
+  size?: 'md' | 'lg';
   disabled?: boolean;
   loading?: boolean;
   icon?: ReactNode;
+  /** Optional icon after the label, e.g. an arrow. */
+  trailing?: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
 
-/** Figma "Buttons" component: 48px tall, radius 10, Inter SemiBold 16. */
-export function Button({ title, onPress, variant = 'primary', disabled, loading, icon, style }: ButtonProps) {
-  const bg = disabled ? colors.disabled
-    : variant === 'apple' ? colors.black : variant === 'google' ? colors.google : variant === 'outline' ? colors.white : colors.primary;
-  const fg = variant === 'google' ? colors.black : variant === 'outline' ? colors.primary : colors.white;
+const VARIANTS = {
+  primary: { bg: colors.primary, fg: colors.white, border: undefined },
+  secondary: { bg: '#EAF0FF', fg: '#1A47D6', border: undefined },
+  outline: { bg: colors.white, fg: colors.heading, border: '#E3E6EE' },
+  danger: { bg: '#FDECEA', fg: '#C0392B', border: undefined },
+  ghost: { bg: 'transparent', fg: colors.primary, border: undefined },
+  light: { bg: colors.white, fg: colors.primary, border: undefined },
+  apple: { bg: colors.black, fg: colors.white, border: undefined },
+  google: { bg: colors.google, fg: colors.black, border: undefined },
+} as const;
+
+/** Button system from the redesign: 52px (lg) / 44px (md), radius 14, readable disabled state, springy press. */
+export function Button({ title, onPress, variant = 'primary', size = 'lg', disabled, loading, icon, trailing, style }: ButtonProps) {
+  const v = VARIANTS[variant];
+  const off = disabled && !loading;
+  const bg = off ? '#ECEEF3' : v.bg;
+  const fg = off ? '#6B7280' : v.fg;
   return (
     <PressableScale
       accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled, busy: !!loading }}
       onPress={onPress}
       disabled={disabled || loading}
-      style={[s.button, { backgroundColor: bg }, variant === 'outline' && { borderWidth: 1, borderColor: colors.primary }, style]}>
-      {loading ? <ActivityIndicator color={fg} /> : (<>{icon}<Text style={[s.buttonText, { color: fg }]}>{title}</Text></>)}
+      style={[
+        s.button,
+        { backgroundColor: bg, height: size === 'md' ? 44 : 52, borderRadius: size === 'md' ? 12 : 14 },
+        !off && v.border && { borderWidth: 1.5, borderColor: v.border },
+        !off && variant === 'primary' && s.primaryShadow,
+        style,
+      ]}>
+      {loading ? <ActivityIndicator color={fg} /> : (
+        <>{icon}<Text style={[s.buttonText, { color: fg, fontSize: size === 'md' ? 15 : 16 }]}>{title}</Text>{trailing}</>
+      )}
     </PressableScale>
   );
 }
+
+/** Arrow used as a `trailing` icon on forward buttons. */
+export const ArrowRight = ({ color = colors.white }: { color?: string }) => <Ionicons name="arrow-forward" size={18} color={color} />;
 
 export function Input({ icon, style, ...props }: TextInputProps & { icon?: ReactNode }) {
   return (
@@ -89,6 +118,7 @@ export function Empty({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; te
 export const s = StyleSheet.create({
   button: { height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, paddingHorizontal: 10, alignSelf: 'stretch' },
   buttonText: { fontFamily: fonts.semibold, fontSize: 16 },
+  primaryShadow: { shadowColor: colors.primary, shadowOpacity: 0.28, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
   input: { height: 48, borderRadius: radius.md, backgroundColor: colors.input, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'stretch' },
   inputText: { flex: 1, fontFamily: fonts.regular, fontSize: 14, color: colors.heading, height: '100%', ...({ outlineStyle: 'none' } as object) },
   appBar: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 },

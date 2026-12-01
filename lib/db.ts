@@ -1,5 +1,5 @@
 import {
-  addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where,
+  addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where,
 } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
 import { db } from './firebase';
@@ -52,4 +52,10 @@ export function useFavourites(userId?: string) {
     else await setDoc(ref, { createdAt: serverTimestamp() });
   }
   return { ids, toggle };
+}
+
+export async function getBooking(id: string): Promise<Booking> {
+  const snap = await getDoc(doc(db, 'bookings', id));
+  if (!snap.exists()) throw new Error('Booking not found');
+  return { id: snap.id, ...(snap.data() as Omit<Booking, 'id'>) };
 }

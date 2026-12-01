@@ -36,10 +36,10 @@ Data model:
 | Splash | `/` |
 | Sign-in (email), then sign in / create account / forgot password | `/sign-in`, `/password` |
 | Home, Bookings, Favourites, Profile (tabs) | `/home`, `/bookings`, `/favourites`, `/profile` |
-| Salon details + services | `/salon/[id]` |
-| Choose stylist | `/stylist` |
-| Date & time (+ calendar popup) | `/datetime` |
-| Checkout, payment, success/failed | `/checkout` |
+| Booking 1: salon + choose services (sticky booking bar) | `/salon/[id]` |
+| Booking 2: stylist, date & time on one screen (+ calendar popup) | `/datetime` |
+| Booking 3: review & pay | `/checkout` |
+| Booking confirmed ticket (add to calendar, directions) | `/confirmed?id=` |
 | Receipt | `/receipt?id=` |
 | Search location (+ first-time empty state) | `/search-location` |
 | Map view + filters sheet | `/map` |

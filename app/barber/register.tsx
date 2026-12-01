@@ -359,7 +359,7 @@ function Success({ salonName }: { salonName: string }) {
         Customers can now find your salon and book appointments. New bookings appear on your dashboard.
       </Animated.Text>
       <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 16 }}>
-        <Button title="Go to my dashboard" variant="outline" onPress={() => router.replace('/barber/dashboard')} />
+        <Button title="Go to my dashboard" variant="light" onPress={() => router.replace('/barber/dashboard')} />
       </View>
     </SafeAreaView>
   );

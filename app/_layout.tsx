@@ -31,6 +31,7 @@ export default function RootLayout() {
                 <Stack.Screen name="search-location" options={{ animation: 'slide_from_bottom' }} />
                 <Stack.Screen name="receipt" options={{ animation: 'slide_from_bottom' }} />
                 <Stack.Screen name="barber/register" options={{ animation: 'slide_from_bottom' }} />
+                <Stack.Screen name="confirmed" options={{ animation: 'fade', gestureEnabled: false }} />
               </Stack>
             </BookingProvider>
           </FiltersProvider>
