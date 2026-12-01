@@ -3,6 +3,12 @@
 Salon booking app built with **Expo (React Native + Expo Router)** and **Firebase**, from the
 "Salon Booking UI Kit" Figma design. Reference screenshots of the design are in `design/`.
 
+## Do I need to create an Expo app?
+
+No. This repo already **is** the Expo app. Just install the **Expo Go** app on your phone, run
+`npx expo start`, and scan the QR code. You only need an expo.dev account later if you want to
+build for the App Store / Play Store with EAS (`npx eas build`).
+
 ## Run it
 
 ```bash
@@ -35,6 +41,9 @@ Data model:
 | Date & time (+ calendar popup) | `/datetime` |
 | Checkout, payment, success/failed | `/checkout` |
 | Receipt | `/receipt?id=` |
+| Search location (+ first-time empty state) | `/search-location` |
+| Map view + filters sheet | `/map` |
+| Cancel booking / Remove favourite sheets | inside Bookings & Favourites |
 
 ## Not production-ready yet
 - **Verification code**: the 4-digit screen is UI only; sign-in uses Firebase Anonymous auth and stores the
@@ -42,4 +51,5 @@ Data model:
 - **Apple / Google sign-in**: buttons show a notice; wire up `expo-apple-authentication` / Google OAuth.
 - **Payments** are simulated; add Stripe via a Cloud Function.
 - **Salon catalogue** is bundled in `lib/data.ts`; move it to a Firestore `salons` collection when you have real data.
-- Map view and search-location screens from the kit are not built yet.
+- **Maps**: work in Expo Go out of the box. For a store build on Android, add a Google Maps API key
+  (`android.config.googleMaps.apiKey` in `app.json`). On web the map shows a simple pin grid.

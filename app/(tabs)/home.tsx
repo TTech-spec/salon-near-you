@@ -7,27 +7,31 @@ import { SalonPreviewCard } from '../../components/SalonPreviewCard';
 import { H, Input, s } from '../../components/ui';
 import { cardShadow, colors, fonts, radius } from '../../constants/theme';
 import { categories, salons } from '../../lib/data';
+import { useLocation } from '../../lib/location';
 
 /** Figma "Home Screen" (node 1:829). */
 export default function Home() {
-  const [category, setCategory] = useState('haircut');
+  const { current } = useLocation();
+  const [category, setCategory] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const list = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return q ? salons.filter((x) => `${x.name} ${x.address}`.toLowerCase().includes(q)) : salons;
-  }, [search]);
+    return salons
+      .filter((x) => !category || x.services.includes(category))
+      .filter((x) => !q || `${x.name} ${x.address}`.toLowerCase().includes(q));
+  }, [search, category]);
 
   return (
     <SafeAreaView edges={['top']} style={s.screen}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         {/* Location + notification */}
         <View style={{ height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Pressable style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3 }}>
+          <Pressable onPress={() => router.push('/search-location')} accessibilityLabel="Change location" style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Image source={require('../../assets/figma/ic-location.png')} style={{ width: 24, height: 24 }} />
               <View style={{ gap: 4 }}>
                 <Text style={{ fontFamily: fonts.medium, fontSize: 14, color: colors.body }}>Location</Text>
-                <Text style={{ fontFamily: fonts.medium, fontSize: 16, color: colors.heading }}>Lakewood, California</Text>
+                <Text style={{ fontFamily: fonts.medium, fontSize: 16, color: colors.heading }}>{current ?? 'Set your location'}</Text>
               </View>
             </View>
             <Image source={require('../../assets/figma/ic-chevron-down.png')} style={{ width: 24, height: 24, opacity: 0.4 }} />
@@ -40,7 +44,7 @@ export default function Home() {
         </View>
 
         <View style={{ marginTop: 32, gap: 24 }}>
-          <Input value={search} onChangeText={setSearch} placeholder="Enter address or city name"
+          <Input value={search} onChangeText={setSearch} placeholder="Search salons by name or area"
             icon={<Image source={require('../../assets/figma/ic-search.png')} style={{ width: 20, height: 20 }} />} />
 
           {/* Promo banner */}
@@ -67,7 +71,7 @@ export default function Home() {
           {categories.map((c) => {
             const on = c.id === category;
             return (
-              <Pressable key={c.id} onPress={() => setCategory(c.id)}
+              <Pressable key={c.id} onPress={() => setCategory(on ? null : c.id)}
                 style={{ height: 40, paddingHorizontal: 10, borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 8,
                   backgroundColor: on ? colors.primary : colors.white, ...cardShadow }}>
                 <Image source={c.icon} style={{ width: 18, height: 18 }} tintColor={on ? colors.white : colors.placeholder} />
@@ -80,14 +84,14 @@ export default function Home() {
         {/* Nearby salons */}
         <View style={{ marginTop: 24, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <H>Nearby Salons</H>
-          <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Pressable onPress={() => router.push('/map')} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Image source={require('../../assets/figma/ic-map.png')} style={{ width: 16, height: 16 }} />
             <Text style={{ fontFamily: fonts.medium, fontSize: 12, color: colors.primary }}>View on Map</Text>
           </Pressable>
         </View>
         <View style={{ gap: 16, marginTop: 24 }}>
           {list.map((x) => <SalonPreviewCard key={x.id} salon={x} />)}
-          {list.length === 0 && <Text style={[s.body, { textAlign: 'center' }]}>No salons match “{search}”.</Text>}
+          {list.length === 0 && <Text style={[s.body, { textAlign: 'center' }]}>No salons match your search.</Text>}
         </View>
       </ScrollView>
     </SafeAreaView>

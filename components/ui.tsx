@@ -92,7 +92,7 @@ export const s = StyleSheet.create({
   button: { height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, paddingHorizontal: 10, alignSelf: 'stretch' },
   buttonText: { fontFamily: fonts.semibold, fontSize: 16 },
   input: { height: 48, borderRadius: radius.md, backgroundColor: colors.input, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'stretch' },
-  inputText: { flex: 1, fontFamily: fonts.regular, fontSize: 14, color: colors.heading, height: '100%' },
+  inputText: { flex: 1, fontFamily: fonts.regular, fontSize: 14, color: colors.heading, height: '100%', ...({ outlineStyle: 'none' } as object) },
   appBar: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 },
   appBarTitle: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 24, color: colors.heading },
   card: { backgroundColor: colors.white, borderRadius: radius.md, padding: 12, ...cardShadow },

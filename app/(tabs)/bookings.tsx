@@ -1,8 +1,9 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ConfirmSheet } from '../../components/BottomSheet';
 import { Button, Card, Empty, s } from '../../components/ui';
 import { colors, fonts, radius } from '../../constants/theme';
 import { useAuth } from '../../lib/auth';
@@ -43,9 +44,13 @@ function BookingCard({ booking }: { booking: Booking }) {
   const salon = getSalon(booking.salonId);
   const svc = services.filter((x) => booking.serviceIds.includes(x.id)).map((x) => x.name).join(', ');
   const date = new Date(booking.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-  const cancel = () => Alert.alert('Cancel Booking', 'Are you sure you want to cancel this booking?', [
-    { text: 'No' }, { text: 'Yes, Cancel Booking', style: 'destructive', onPress: () => cancelBooking(booking.id) },
-  ]);
+  const [step, setStep] = useState<'none' | 'confirm' | 'done'>('none');
+  const [busy, setBusy] = useState(false);
+  const cancel = () => setStep('confirm');
+  async function confirmCancel() {
+    setBusy(true);
+    try { await cancelBooking(booking.id); setStep('done'); } finally { setBusy(false); }
+  }
   return (
     <Card style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -70,6 +75,16 @@ function BookingCard({ booking }: { booking: Booking }) {
       {booking.status === 'completed' && (
         <Button title="Book Again" onPress={() => router.push(`/salon/${booking.salonId}`)} style={{ height: 40 }} />
       )}
+      {booking.status === 'cancelled' && (
+        <Button title="Re-Book" variant="outline" onPress={() => router.push(`/salon/${booking.salonId}`)} style={{ height: 40 }} />
+      )}
+      <ConfirmSheet visible={step === 'confirm'} onClose={() => setStep('none')} destructive icon="close-circle-outline"
+        title="Cancel Booking" message={`Are you sure you want to cancel your booking at ${salon?.name} on ${date}? This can't be undone.`}
+        confirmLabel="Yes, Cancel Booking" cancelLabel="Keep Booking" loading={busy} onConfirm={confirmCancel} />
+      <ConfirmSheet visible={step === 'done'} onClose={() => setStep('none')} icon="checkmark-circle-outline"
+        title="Booking Cancelled" message="Your booking has been cancelled. Would you like to book another time?"
+        confirmLabel="Book Again" cancelLabel="Close"
+        onConfirm={() => { setStep('none'); router.push(`/salon/${booking.salonId}`); }} />
     </Card>
   );
 }

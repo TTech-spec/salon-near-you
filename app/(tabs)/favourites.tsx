@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { ScrollView, Text } from 'react-native';
+import { ConfirmSheet } from '../../components/BottomSheet';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SalonPreviewCard } from '../../components/SalonPreviewCard';
 import { Empty, s } from '../../components/ui';
@@ -12,13 +14,18 @@ export default function Favourites() {
   const { user } = useAuth();
   const { ids, toggle } = useFavourites(user?.uid);
   const list = salons.filter((x) => ids.includes(x.id));
+  const [removing, setRemoving] = useState<string | null>(null);
+  const target = salons.find((x) => x.id === removing);
   return (
     <SafeAreaView edges={['top']} style={s.screen}>
       <Text style={{ fontFamily: fonts.semibold, fontSize: 18, color: colors.heading, paddingHorizontal: 16, paddingTop: 16 }}>Favourites</Text>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
         {list.length === 0 && <Empty icon="heart-outline" text="Tap the heart on a salon to save it here." />}
-        {list.map((x) => <SalonPreviewCard key={x.id} salon={x} favourite onToggleFavourite={() => toggle(x.id)} />)}
+        {list.map((x) => <SalonPreviewCard key={x.id} salon={x} favourite onToggleFavourite={() => setRemoving(x.id)} />)}
       </ScrollView>
+      <ConfirmSheet visible={!!removing} onClose={() => setRemoving(null)} destructive icon="heart-dislike-outline"
+        title="Remove from Favourites?" message={`${target?.name ?? 'This salon'} will be removed from your favourites.`}
+        confirmLabel="Yes, Remove" onConfirm={async () => { if (removing) await toggle(removing); setRemoving(null); }} />
     </SafeAreaView>
   );
 }

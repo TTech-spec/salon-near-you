@@ -7,6 +7,8 @@ import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from '../lib/auth';
 import { BookingProvider } from '../lib/booking';
+import { FiltersProvider } from '../lib/filters';
+import { LocationProvider } from '../lib/location';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -17,9 +19,13 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <BookingProvider>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#fff' } }} />
-        </BookingProvider>
+        <LocationProvider>
+          <FiltersProvider>
+            <BookingProvider>
+              <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#fff' } }} />
+            </BookingProvider>
+          </FiltersProvider>
+        </LocationProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );
